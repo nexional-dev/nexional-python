@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "nexional"
 version = "0.1.0"
-description = "SDK oficial de Python para la API de Nexional: contactos, Bandeja, reservas, CRM, presupuestos, marketing, flujos y webhooks."
+description = "Official Python SDK for the Nexional API: contacts, inbox, bookings, CRM, quotes, marketing, workflows and webhooks."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -16,7 +16,7 @@ dependencies = [
   "pydantic>=2.5,<3",
   "typing-extensions>=4.7",
 ]
-keywords = ["nexional", "api", "sdk", "whatsapp", "crm", "reservas", "webhooks", "mcp"]
+keywords = ["nexional", "api", "sdk", "whatsapp", "crm", "bookings", "webhooks", "mcp"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",

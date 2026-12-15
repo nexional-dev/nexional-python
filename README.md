@@ -1,40 +1,43 @@
-# Nexional SDK para Python
+# Nexional Python SDK
 
 [![PyPI](https://img.shields.io/pypi/v/nexional)](https://pypi.org/project/nexional/)
 [![CI](https://github.com/nexional-dev/nexional-python/actions/workflows/ci.yml/badge.svg)](https://github.com/nexional-dev/nexional-python/actions/workflows/ci.yml)
 
-SDK oficial de la [API REST de Nexional](https://api.nexional.com/v1/openapi.json): contactos, Bandeja
-(WhatsApp, Instagram, Messenger, Telegram, email, webchat), reservas, CRM, presupuestos, marketing,
-flujos y webhooks firmados. Incluye un cliente síncrono y otro asíncrono, modelos Pydantic con tipos
-completos, reintentos, paginación e idempotencia automáticas. Python 3.10+.
+The official Python SDK for the [Nexional REST API](https://api.nexional.com/v1/openapi.json): contacts,
+inbox (WhatsApp, Instagram, Messenger, Telegram, email, webchat), bookings, CRM, quotes, marketing,
+workflows and signed webhooks. It has a sync and an async client, fully typed Pydantic models, and
+automatic retries, pagination and idempotency. Python 3.10+.
 
 ```bash
 pip install nexional
 ```
 
-## Primeros pasos
+## Getting started
 
-Crea una API key en el Panel (**Empresa → Desarrolladores**). Con una clave `nxk_test_...` trabajas
-contra una empresa de demo, sin tocar datos reales.
+Create an API key in the Dashboard under **Empresa → Desarrolladores** (Business → Developers). An
+`nxk_test_...` key works against a demo business, so no real data is touched.
 
 ```python
 from nexional import Nexional
 
-client = Nexional()  # lee NEXIONAL_API_KEY
+client = Nexional()  # reads NEXIONAL_API_KEY
 
 contact = client.create_contact(name="Ana Pérez", email="ana@example.com", tags=["web"])
 
 conversations = client.list_conversations(contact_id=contact.id, limit=1)
 if conversations.items:
-    client.send_message(conversations.items[0].id, text="¡Hola, Ana! Te confirmamos la cita de mañana.")
+    client.send_message(conversations.items[0].id, text="Hi Ana! Your appointment for tomorrow is confirmed.")
 ```
 
-Cada método es el `operationId` del [OpenAPI](https://api.nexional.com/v1/openapi.json) en snake_case
-(`list_contacts`, `create_reservation`, `schedule_post`...). Los identificadores de ruta van como
-argumentos posicionales; los filtros y los campos del cuerpo, como argumentos con nombre. Si omites un
-argumento, no se envía. Si pasas `None`, se envía `null`, y así se borra un campo en los `update_*`.
+Every method is the `operationId` from the [OpenAPI spec](https://api.nexional.com/v1/openapi.json) in
+snake_case (`list_contacts`, `create_reservation`, `schedule_post`...). Path IDs are positional
+arguments; filters and body fields are keyword arguments. An argument you leave out is not sent.
+Passing `None` sends `null`, which is how you clear a field in the `update_*` methods.
 
-### Asíncrono
+> The API's human-readable texts (error `message`, field descriptions) are in Spanish. Compare the
+> stable `code` values, never the messages.
+
+### Async
 
 ```python
 import asyncio
@@ -49,10 +52,10 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-## Paginación
+## Pagination
 
-Los listados devuelven la primera página. Si iteras el resultado, recorres todos los elementos y el SDK
-pide las páginas siguientes cuando hacen falta.
+List methods return the first page. Iterating over the result walks through every item and fetches the
+next pages as needed.
 
 ```python
 page = client.list_contacts(limit=50)
@@ -65,7 +68,7 @@ for page in client.list_contacts().iter_pages():
     ...
 ```
 
-## Errores
+## Errors
 
 ```python
 from nexional import APIError, RateLimitError, UnprocessableEntityError
@@ -75,42 +78,43 @@ try:
 except UnprocessableEntityError as e:
     print(e.fields)
 except RateLimitError as e:
-    print(f"Reintenta en {e.retry_after} s")
+    print(f"Retry in {e.retry_after} s")
 except APIError as e:
     print(e.status_code, e.code, e.request_id)
 ```
 
-| Clase | HTTP |
+| Class | HTTP |
 |---|---|
-| `AuthenticationError` | 401: falta la key o no es válida |
-| `PermissionDeniedError` | 403: falta un scope, el plan no lo incluye o la empresa no está operativa |
+| `AuthenticationError` | 401: the key is missing or invalid |
+| `PermissionDeniedError` | 403: a scope is missing, the plan doesn't include it or the business isn't active |
 | `NotFoundError` | 404 |
-| `ConflictError` | 409: el recurso cambió entretanto |
-| `UnprocessableEntityError` | 422: entrada no válida (`fields`, `errors`) |
-| `RateLimitError` | 429: límite por minuto, cupo mensual o límite de pruebas (`retry_after`) |
+| `ConflictError` | 409: the resource changed in the meantime |
+| `UnprocessableEntityError` | 422: invalid input (`fields`, `errors`) |
+| `RateLimitError` | 429: per-minute limit, monthly quota or test-key limit (`retry_after`) |
 | `InternalServerError` | 5xx |
-| `APIConnectionError` / `APITimeoutError` | red o tiempo de espera |
+| `APIConnectionError` / `APITimeoutError` | network or timeout |
 
-## Reintentos e idempotencia
+## Retries and idempotency
 
-- El SDK reintenta 2 veces, con espera exponencial y respetando `Retry-After`, en estos casos:
-  - un 429 o un 503;
-  - un error de red o un 5xx en una petición segura: una lectura o una alta con `Idempotency-Key`.
-- Si el `Retry-After` supera los 60 s (por ejemplo, con el cupo mensual agotado), no espera: lanza el error.
-- Las altas envían una `Idempotency-Key` generada y la mantienen en los reintentos, así que un reintento
-  nunca duplica nada. Para deduplicar también entre procesos, pasa tu propia clave:
+- The SDK retries twice, with exponential backoff and honouring `Retry-After`, in these cases:
+  - a 429 or a 503;
+  - a network error or a 5xx on a safe request: a read, or a create sent with an `Idempotency-Key`.
+- If `Retry-After` is longer than 60 s (for example, when the monthly quota is used up), it doesn't wait:
+  it raises the error.
+- Creates send a generated `Idempotency-Key` and keep it across retries, so a retry never creates a
+  duplicate. To also deduplicate across processes, pass your own key:
 
 ```python
-client.send_message(conversation_id, text="Hola", idempotency_key=f"pedido-{order_id}")
+client.send_message(conversation_id, text="Hi", idempotency_key=f"order-{order_id}")
 ```
 
-Opciones del cliente: `api_key`, `base_url` (o `NEXIONAL_BASE_URL`), `timeout` (segundos, por defecto 60),
-`max_retries`, `default_headers` y `http_client`. Cada método acepta además
+Client options: `api_key`, `base_url` (or `NEXIONAL_BASE_URL`), `timeout` (seconds, 60 by default),
+`max_retries`, `default_headers` and `http_client`. Each method also accepts
 `request_options={"timeout": ..., "max_retries": ..., "headers": {...}}`.
 
 ## Webhooks
 
-Verifica la firma `Nexional-Signature` con el cuerpo **crudo** y el secreto del destino:
+Verify the `Nexional-Signature` header using the **raw** body and the endpoint's secret:
 
 ```python
 import os
@@ -132,25 +136,26 @@ def nexional_webhook():
     return "", 204
 ```
 
-La entrega es "al menos una vez": deduplica por `event.id` (cabecera `Nexional-Event-Id`). Si llega un
-tipo que esta versión aún no conoce, recibes un `webhooks.UnknownWebhookEvent` en lugar de un error.
+Delivery is at least once: deduplicate on `event.id` (the `Nexional-Event-Id` header). If an event type
+arrives that this version doesn't know yet, you get a `webhooks.UnknownWebhookEvent` instead of an error.
 
-## Versionado
+## Versioning
 
-El SDK sigue SemVer y se genera desde el OpenAPI público (`openapi/openapi-v1.json`). Ningún nombre de
-método cambia sin una versión mayor.
+The SDK follows SemVer and is generated from the public OpenAPI spec (`openapi/openapi-v1.json`). Method
+names only change in a major version.
 
-## Desarrollo
+## Development
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-python scripts/sync_spec.py   # trae el OpenAPI publicado y regenera src/nexional/_generated
-python scripts/check.py       # genera, ruff, mypy, pytest, build y prueba la wheel
+python scripts/sync_spec.py   # fetch the published OpenAPI and regenerate src/nexional/_generated
+python scripts/check.py       # generate, ruff, mypy, pytest, build and test the wheel
 ```
 
-No edites `src/nexional/_generated/` a mano. El núcleo escrito a mano está en `_base.py` (HTTP y
-reintentos), `_pagination.py`, `_errors.py` y `webhooks.py`.
+Don't edit `src/nexional/_generated/` by hand. The handwritten core lives in `_base.py` (HTTP and
+retries), `_pagination.py`, `_errors.py` and `webhooks.py`. When the API's spec changes, a pull request
+with the regenerated code opens here automatically.
 
-## Licencia
+## License
 
 MIT
