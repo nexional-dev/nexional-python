@@ -6,7 +6,7 @@
 SDK oficial de la [API REST de Nexional](https://api.nexional.com/v1/openapi.json): contactos, Bandeja
 (WhatsApp, Instagram, Messenger, Telegram, email, webchat), reservas, CRM, presupuestos, marketing,
 flujos y webhooks firmados. Incluye un cliente síncrono y otro asíncrono, modelos Pydantic con tipos
-completos, reintentos, paginación e idempotencia automáticas. Python 3.9+.
+completos, reintentos, paginación e idempotencia automáticas. Python 3.10+.
 
 ```bash
 pip install nexional
