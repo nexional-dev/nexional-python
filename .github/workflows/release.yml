@@ -1,0 +1,27 @@
+name: Release
+
+# Publica en PyPI al crear una release de GitHub (etiqueta vX.Y.Z), con Trusted Publishing:
+# configura el proyecto "nexional" en PyPI con este repositorio, este workflow y el entorno "pypi".
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: La etiqueta coincide con pyproject.toml
+        run: test "v$(python -c 'import nexional; print(nexional.__version__)')" = "${GITHUB_REF_NAME}"
+      - run: python scripts/check.py
+      - uses: pypa/gh-action-pypi-publish@release/v1
