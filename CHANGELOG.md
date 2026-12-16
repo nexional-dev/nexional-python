@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- List supplier invoices and leads linked to a contact, and update lead status.
+- Open, comment on, and update the status of incidents, and add text to the knowledge base.
+- Add webhook types for quote readiness, CRM opportunity changes, and workflow run outcomes.
+
 ## 0.1.0
 
 - First release: all 51 operations of REST API v1, with a sync (`Nexional`) and an async (`AsyncNexional`) client.
