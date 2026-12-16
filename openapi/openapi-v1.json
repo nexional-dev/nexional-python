@@ -1404,6 +1404,110 @@
         "x-nexional-scopes": [
           "incidents:read"
         ]
+      },
+      "post": {
+        "tags": [
+          "incidents"
+        ],
+        "summary": "Abrir una incidencia",
+        "description": "Abre una incidencia de cliente con las mismas reglas que el Panel: aviso a tu equipo y evento\n``incident.created`` de Flujos. Sin adjuntos (solo desde el Panel). Con claves de prueba no se guarda nada.\n\n**Scopes:** `incidents:write` (basta uno).",
+        "operationId": "openIncident",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "oauth2": [
+              "incidents:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Clave única por operación lógica (1–128 caracteres). La misma clave con el mismo cuerpo durante 24 h devuelve la respuesta original."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentDraft"
+              },
+              "example": {
+                "description": "El pedido A-1001 llegó con la caja rota.",
+                "priority": "alta",
+                "category": "Envíos",
+                "context": "Pedido A-1001, cliente Lucía Martín"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentDetail"
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "`true` si es la respuesta guardada de una petición anterior con la misma clave.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "x-nexional-scopes": [
+          "incidents:write"
+        ]
       }
     },
     "/kb/documents": {
@@ -1500,6 +1604,281 @@
         },
         "x-nexional-scopes": [
           "kb:read"
+        ]
+      },
+      "post": {
+        "tags": [
+          "kb"
+        ],
+        "summary": "Añadir un documento de texto",
+        "description": "Crea un documento de texto y lo procesa en segundo plano (``status: processing`` hasta que el Bot puede\nusarlo). Cuenta para los límites de documentos y almacenamiento del plan. Archivos y webs, solo en el Panel.\n\n**Scopes:** `kb:write` (basta uno).",
+        "operationId": "addKnowledgeText",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "oauth2": [
+              "kb:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Clave única por operación lógica (1–128 caracteres). La misma clave con el mismo cuerpo durante 24 h devuelve la respuesta original."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KBTextDraft"
+              },
+              "example": {
+                "title": "Horario de verano",
+                "text": "Del 1 de julio al 31 de agosto abrimos de 9:00 a 15:00.",
+                "channel_types": [
+                  "whatsapp"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KBDocumentCreated"
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "`true` si es la respuesta guardada de una petición anterior con la misma clave.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "x-nexional-scopes": [
+          "kb:write"
+        ]
+      }
+    },
+    "/supplier-invoices": {
+      "get": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Facturas de proveedor (sin archivo ni NIF completo, #773)",
+        "description": "Consultar facturas de proveedor (importes, fechas y estado; sin archivo ni NIF completo)\n\n**Scopes:** `invoices:read` (basta uno).",
+        "operationId": "listSupplierInvoices",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "oauth2": [
+              "invoices:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10,
+              "minimum": 1,
+              "default": 8,
+              "title": "Limit"
+            },
+            "description": "Tamaño de página (1–100)."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          },
+          {
+            "name": "review_required",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Review Required"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Estado de registro, p. ej. pending o applied.",
+              "title": "Status"
+            },
+            "description": "Estado de registro, p. ej. pending o applied."
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fecha de factura desde (incluida).",
+              "title": "Date From"
+            },
+            "description": "Fecha de factura desde (incluida)."
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fecha de factura hasta (incluida).",
+              "title": "Date To"
+            },
+            "description": "Fecha de factura hasta (incluida)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryPage_SupplierInvoice_"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "x-nexional-scopes": [
+          "invoices:read"
         ]
       }
     },
@@ -3747,6 +4126,354 @@
         ]
       }
     },
+    "/incidents/{incident_id}/comments": {
+      "post": {
+        "tags": [
+          "incidents"
+        ],
+        "summary": "Comentar una incidencia",
+        "description": "Añade una línea fechada al final de las notas internas; las anteriores se conservan. Las notas tienen un\nmáximo de 4000 caracteres (409 ``incident.notes_full``).\n\n**Scopes:** `incidents:write` (basta uno).",
+        "operationId": "commentIncident",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "oauth2": [
+              "incidents:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Clave única por operación lógica (1–128 caracteres). La misma clave con el mismo cuerpo durante 24 h devuelve la respuesta original."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentCommentIn"
+              },
+              "example": {
+                "text": "Enviado el repuesto por mensajería."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentDetail"
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "`true` si es la respuesta guardada de una petición anterior con la misma clave.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "x-nexional-scopes": [
+          "incidents:write"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/status": {
+      "post": {
+        "tags": [
+          "incidents"
+        ],
+        "summary": "Cambiar el estado de una incidencia",
+        "description": "Estados ``open``, ``in_progress``, ``resolved`` y ``closed``. Cerrar dispara ``incident.closed`` en Flujos y\nel aviso por email, como en el Panel. Sin cambios responde 200 con la incidencia tal cual.\n\n**Scopes:** `incidents:write` (basta uno).",
+        "operationId": "setIncidentStatus",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "oauth2": [
+              "incidents:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Clave única por operación lógica (1–128 caracteres). La misma clave con el mismo cuerpo durante 24 h devuelve la respuesta original."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentStatusIn"
+              },
+              "example": {
+                "status": "resolved"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentDetail"
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "`true` si es la respuesta guardada de una petición anterior con la misma clave.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "x-nexional-scopes": [
+          "incidents:write"
+        ]
+      }
+    },
+    "/leads/{lead_id}/status": {
+      "post": {
+        "tags": [
+          "leads"
+        ],
+        "summary": "Cambiar el estado de un lead",
+        "description": "``open``, ``qualified`` o ``closed``. El ``lead_id`` sale de ``GET /contacts/{contact_id}/leads``. Pasar a\n``qualified`` dispara ``lead.qualified`` en Flujos y el aviso, como en el Panel. Sin cambios responde 200.\n\n**Scopes:** `leads:write` (basta uno).",
+        "operationId": "setLeadStatus",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "oauth2": [
+              "leads:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Clave única por operación lógica (1–128 caracteres). La misma clave con el mismo cuerpo durante 24 h devuelve la respuesta original."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadStatusIn"
+              },
+              "example": {
+                "status": "qualified"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadStatusOut"
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "`true` si es la respuesta guardada de una petición anterior con la misma clave.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "x-nexional-scopes": [
+          "leads:write"
+        ]
+      }
+    },
     "/conversations/{conversation_id}": {
       "get": {
         "tags": [
@@ -4084,6 +4811,74 @@
         },
         "x-nexional-scopes": [
           "incidents:read"
+        ]
+      }
+    },
+    "/contacts/{contact_id}/leads": {
+      "get": {
+        "tags": [
+          "leads"
+        ],
+        "summary": "Leads de un contacto (uno por conversación)",
+        "description": "Ver los leads (uno por conversación) de un contacto y su estado\n\n**Scopes:** `leads:read` (basta uno).",
+        "operationId": "listContactLeads",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "apiKeyHeader": []
+          },
+          {
+            "oauth2": [
+              "leads:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "contact_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Contact Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactLeads"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "x-nexional-scopes": [
+          "leads:read"
         ]
       }
     },
@@ -5269,6 +6064,88 @@
         "type": "object",
         "title": "ContactCreate"
       },
+      "ContactLead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "lead_id para lead_qualifier.set_status."
+          },
+          "conversation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Conversation Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "qualified",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "temperature": {
+            "type": "string",
+            "title": "Temperature"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "urgency": {
+            "type": "string",
+            "title": "Urgency"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "conversation_id",
+          "status",
+          "temperature",
+          "score",
+          "urgency",
+          "updated_at"
+        ],
+        "title": "ContactLead"
+      },
+      "ContactLeads": {
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Contact Id"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ContactLead"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "Un lead por conversación, del más reciente al más antiguo."
+          }
+        },
+        "type": "object",
+        "required": [
+          "contact_id",
+          "items"
+        ],
+        "title": "ContactLeads"
+      },
       "ContactOut": {
         "properties": {
           "id": {
@@ -6027,6 +6904,22 @@
         ],
         "title": "Incident"
       },
+      "IncidentCommentIn": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "IncidentCommentIn"
+      },
       "IncidentDetail": {
         "properties": {
           "id": {
@@ -6124,6 +7017,170 @@
         ],
         "title": "IncidentDetail"
       },
+      "IncidentDraft": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "description": "Qué le pasa al cliente. Es el texto principal de la incidencia."
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "alta",
+              "urgente"
+            ],
+            "title": "Priority",
+            "default": "normal"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 140
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category",
+            "description": "Tipo de incidencia; se usa como título si se indica."
+          },
+          "context": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context",
+            "description": "Datos de contexto (pedido, cliente, canal...). Sin contraseñas ni datos de pago."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "title": "IncidentDraft"
+      },
+      "IncidentStatusIn": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "in_progress",
+              "resolved",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "alta",
+                  "urgente"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "IncidentStatusIn"
+      },
+      "KBDocumentCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "status"
+        ],
+        "title": "KBDocumentCreated"
+      },
+      "KBTextDraft": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "description": "Información confirmada de tu negocio (precios, horarios, políticas...). El Bot la usará al responder."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Title",
+            "description": "Si se omite, se genera a partir del texto.",
+            "default": ""
+          },
+          "channel_types": {
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Channel Types",
+            "description": "Limita el documento a estos tipos de canal (p. ej. whatsapp, webchat). Vacío: todos."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "KBTextDraft"
+      },
       "LeadOut": {
         "properties": {
           "temperature": {
@@ -6181,6 +7238,63 @@
           "origin"
         ],
         "title": "LeadOut"
+      },
+      "LeadStatusIn": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "qualified",
+              "closed"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "LeadStatusIn"
+      },
+      "LeadStatusOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "conversation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Conversation Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "contact_id",
+          "conversation_id",
+          "status"
+        ],
+        "title": "LeadStatusOut"
       },
       "MessageOut": {
         "properties": {
@@ -7574,6 +8688,34 @@
           "next_offset"
         ],
         "title": "QueryPage[QualifiedContact]"
+      },
+      "QueryPage_SupplierInvoice_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierInvoice"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_offset"
+        ],
+        "title": "QueryPage[SupplierInvoice]"
       },
       "QuestionOption": {
         "properties": {
@@ -9012,6 +10154,134 @@
         "type": "object",
         "title": "StatsResult"
       },
+      "SupplierInvoice": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "supplier_tax_id_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Tax Id Masked",
+            "description": "Solo los cuatro últimos caracteres del NIF."
+          },
+          "document_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Number"
+          },
+          "document_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Date"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "subtotal_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtotal Amount"
+          },
+          "tax_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Amount"
+          },
+          "total_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Amount"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "review_required": {
+            "type": "boolean",
+            "title": "Review Required"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "supplier_name",
+          "supplier_tax_id_masked",
+          "document_number",
+          "document_date",
+          "due_date",
+          "currency",
+          "subtotal_amount",
+          "tax_amount",
+          "total_amount",
+          "status",
+          "review_required"
+        ],
+        "title": "SupplierInvoice"
+      },
       "TagsChangeIn": {
         "properties": {
           "add": {
@@ -9310,6 +10580,11 @@
               "kb:read": "Consultar documentos de la base de conocimiento",
               "leads:read": "Consultar leads calificados y campañas",
               "incidents:read": "Consultar incidencias de clientes",
+              "invoices:read": "Consultar facturas de proveedor (sin archivo ni NIF completo)",
+              "settings:write": "Proponer cambios de horario de reservas y del rol del Bot IA (requieren aprobación)",
+              "kb:write": "Añadir documentos de texto a la base de conocimiento",
+              "leads:write": "Cambiar el estado de los leads (abierto, cualificado o cerrado)",
+              "incidents:write": "Abrir, comentar y cambiar el estado de incidencias de clientes",
               "phone:read": "Consultar el estado del agente telefónico",
               "web:read": "Consultar páginas públicas",
               "reservations:write": "Crear y cancelar reservas",
@@ -9622,11 +10897,15 @@
     },
     {
       "name": "incidents",
-      "description": "Incidencias de clientes."
+      "description": "Incidencias de clientes: consulta, alta (sin adjuntos), comentarios y estado."
     },
     {
       "name": "kb",
-      "description": "Documentos de la base de conocimiento."
+      "description": "Documentos de la base de conocimiento: consulta y alta de textos."
+    },
+    {
+      "name": "invoices",
+      "description": "Facturas de proveedor: importes, fechas y estado. Sin archivos ni NIF completo."
     },
     {
       "name": "connections",
@@ -11461,6 +12740,1228 @@
                             ]
                           },
                           "published_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Entrega aceptada."
+          },
+          "410": {
+            "description": "El destino ya no existe: Nexional lo desactiva."
+          }
+        }
+      }
+    },
+    "quote.ready": {
+      "post": {
+        "operationId": "webhook_quote_ready",
+        "summary": "Presupuesto calculado",
+        "tags": [
+          "webhooks"
+        ],
+        "description": "Nexional envía un `POST` JSON a la URL HTTPS del destino. Responde con cualquier 2xx en menos de 10 s; cualquier otra respuesta o un error de red se reintenta tras 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 14 h y 20 h (9 intentos en unas 51 h). Un 410 o 50 fallos seguidos desactivan el destino. `data` contiene una lista cerrada de campos por evento; ignora los campos que no conozcas.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Nexional-Event"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Event-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Delivery-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Attempt"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Signature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "created_at",
+                  "api_version",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "quote.ready"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "api_version": {
+                    "type": "string",
+                    "const": "v1"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "quote": {
+                        "type": "object",
+                        "properties": {
+                          "reference": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "template_title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "currency": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "customer_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "customer_email": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "customer_phone": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "total": {
+                            "type": [
+                              "number",
+                              "string",
+                              "null"
+                            ],
+                            "description": "Importe decimal."
+                          },
+                          "created_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "expires_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Entrega aceptada."
+          },
+          "410": {
+            "description": "El destino ya no existe: Nexional lo desactiva."
+          }
+        }
+      }
+    },
+    "crm.opportunity.created": {
+      "post": {
+        "operationId": "webhook_crm_opportunity_created",
+        "summary": "Oportunidad creada",
+        "tags": [
+          "webhooks"
+        ],
+        "description": "Nexional envía un `POST` JSON a la URL HTTPS del destino. Responde con cualquier 2xx en menos de 10 s; cualquier otra respuesta o un error de red se reintenta tras 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 14 h y 20 h (9 intentos en unas 51 h). Un 410 o 50 fallos seguidos desactivan el destino. `data` contiene una lista cerrada de campos por evento; ignora los campos que no conozcas.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Nexional-Event"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Event-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Delivery-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Attempt"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Signature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "created_at",
+                  "api_version",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "crm.opportunity.created"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "api_version": {
+                    "type": "string",
+                    "const": "v1"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "opportunity": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stage_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "previous_stage_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "currency": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "lost_reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "source": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "open",
+                              "won",
+                              "lost",
+                              null
+                            ]
+                          },
+                          "pipeline_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "stage_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "previous_stage_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "contact_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "owner_member_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "value": {
+                            "type": [
+                              "number",
+                              "string",
+                              "null"
+                            ],
+                            "description": "Importe decimal."
+                          },
+                          "expected_close_date": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date"
+                          },
+                          "closed_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Entrega aceptada."
+          },
+          "410": {
+            "description": "El destino ya no existe: Nexional lo desactiva."
+          }
+        }
+      }
+    },
+    "crm.opportunity.stage_changed": {
+      "post": {
+        "operationId": "webhook_crm_opportunity_stage_changed",
+        "summary": "Oportunidad cambiada de etapa",
+        "tags": [
+          "webhooks"
+        ],
+        "description": "Nexional envía un `POST` JSON a la URL HTTPS del destino. Responde con cualquier 2xx en menos de 10 s; cualquier otra respuesta o un error de red se reintenta tras 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 14 h y 20 h (9 intentos en unas 51 h). Un 410 o 50 fallos seguidos desactivan el destino. `data` contiene una lista cerrada de campos por evento; ignora los campos que no conozcas.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Nexional-Event"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Event-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Delivery-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Attempt"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Signature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "created_at",
+                  "api_version",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "crm.opportunity.stage_changed"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "api_version": {
+                    "type": "string",
+                    "const": "v1"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "opportunity": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stage_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "previous_stage_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "currency": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "lost_reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "source": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "open",
+                              "won",
+                              "lost",
+                              null
+                            ]
+                          },
+                          "pipeline_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "stage_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "previous_stage_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "contact_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "owner_member_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "value": {
+                            "type": [
+                              "number",
+                              "string",
+                              "null"
+                            ],
+                            "description": "Importe decimal."
+                          },
+                          "expected_close_date": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date"
+                          },
+                          "closed_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Entrega aceptada."
+          },
+          "410": {
+            "description": "El destino ya no existe: Nexional lo desactiva."
+          }
+        }
+      }
+    },
+    "crm.opportunity.won": {
+      "post": {
+        "operationId": "webhook_crm_opportunity_won",
+        "summary": "Oportunidad ganada",
+        "tags": [
+          "webhooks"
+        ],
+        "description": "Nexional envía un `POST` JSON a la URL HTTPS del destino. Responde con cualquier 2xx en menos de 10 s; cualquier otra respuesta o un error de red se reintenta tras 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 14 h y 20 h (9 intentos en unas 51 h). Un 410 o 50 fallos seguidos desactivan el destino. `data` contiene una lista cerrada de campos por evento; ignora los campos que no conozcas.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Nexional-Event"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Event-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Delivery-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Attempt"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Signature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "created_at",
+                  "api_version",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "crm.opportunity.won"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "api_version": {
+                    "type": "string",
+                    "const": "v1"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "opportunity": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stage_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "previous_stage_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "currency": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "lost_reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "source": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "open",
+                              "won",
+                              "lost",
+                              null
+                            ]
+                          },
+                          "pipeline_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "stage_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "previous_stage_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "contact_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "owner_member_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "value": {
+                            "type": [
+                              "number",
+                              "string",
+                              "null"
+                            ],
+                            "description": "Importe decimal."
+                          },
+                          "expected_close_date": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date"
+                          },
+                          "closed_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Entrega aceptada."
+          },
+          "410": {
+            "description": "El destino ya no existe: Nexional lo desactiva."
+          }
+        }
+      }
+    },
+    "crm.opportunity.lost": {
+      "post": {
+        "operationId": "webhook_crm_opportunity_lost",
+        "summary": "Oportunidad perdida",
+        "tags": [
+          "webhooks"
+        ],
+        "description": "Nexional envía un `POST` JSON a la URL HTTPS del destino. Responde con cualquier 2xx en menos de 10 s; cualquier otra respuesta o un error de red se reintenta tras 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 14 h y 20 h (9 intentos en unas 51 h). Un 410 o 50 fallos seguidos desactivan el destino. `data` contiene una lista cerrada de campos por evento; ignora los campos que no conozcas.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Nexional-Event"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Event-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Delivery-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Attempt"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Signature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "created_at",
+                  "api_version",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "crm.opportunity.lost"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "api_version": {
+                    "type": "string",
+                    "const": "v1"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "opportunity": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stage_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "previous_stage_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "currency": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "lost_reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "source": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "open",
+                              "won",
+                              "lost",
+                              null
+                            ]
+                          },
+                          "pipeline_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "stage_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "previous_stage_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "contact_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "owner_member_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "value": {
+                            "type": [
+                              "number",
+                              "string",
+                              "null"
+                            ],
+                            "description": "Importe decimal."
+                          },
+                          "expected_close_date": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date"
+                          },
+                          "closed_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Entrega aceptada."
+          },
+          "410": {
+            "description": "El destino ya no existe: Nexional lo desactiva."
+          }
+        }
+      }
+    },
+    "workflow.run.succeeded": {
+      "post": {
+        "operationId": "webhook_workflow_run_succeeded",
+        "summary": "Ejecución de flujo completada",
+        "tags": [
+          "webhooks"
+        ],
+        "description": "Nexional envía un `POST` JSON a la URL HTTPS del destino. Responde con cualquier 2xx en menos de 10 s; cualquier otra respuesta o un error de red se reintenta tras 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 14 h y 20 h (9 intentos en unas 51 h). Un 410 o 50 fallos seguidos desactivan el destino. `data` contiene una lista cerrada de campos por evento; ignora los campos que no conozcas.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Nexional-Event"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Event-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Delivery-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Attempt"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Signature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "created_at",
+                  "api_version",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "workflow.run.succeeded"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "api_version": {
+                    "type": "string",
+                    "const": "v1"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "run": {
+                        "type": "object",
+                        "properties": {
+                          "workflow_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "trigger_event": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "error_code": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "workflow_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "succeeded",
+                              "partial",
+                              "failed",
+                              null
+                            ]
+                          },
+                          "version_number": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "steps_total": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "steps_succeeded": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "steps_failed": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "started_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "finished_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Entrega aceptada."
+          },
+          "410": {
+            "description": "El destino ya no existe: Nexional lo desactiva."
+          }
+        }
+      }
+    },
+    "workflow.run.failed": {
+      "post": {
+        "operationId": "webhook_workflow_run_failed",
+        "summary": "Ejecución de flujo con errores",
+        "tags": [
+          "webhooks"
+        ],
+        "description": "Nexional envía un `POST` JSON a la URL HTTPS del destino. Responde con cualquier 2xx en menos de 10 s; cualquier otra respuesta o un error de red se reintenta tras 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 14 h y 20 h (9 intentos en unas 51 h). Un 410 o 50 fallos seguidos desactivan el destino. `data` contiene una lista cerrada de campos por evento; ignora los campos que no conozcas.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Nexional-Event"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Event-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Delivery-Id"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Attempt"
+          },
+          {
+            "$ref": "#/components/parameters/Nexional-Signature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "created_at",
+                  "api_version",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "workflow.run.failed"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "api_version": {
+                    "type": "string",
+                    "const": "v1"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "run": {
+                        "type": "object",
+                        "properties": {
+                          "workflow_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "trigger_event": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "error_code": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "workflow_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "succeeded",
+                              "partial",
+                              "failed",
+                              null
+                            ]
+                          },
+                          "version_number": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "steps_total": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "steps_succeeded": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "steps_failed": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "started_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "finished_at": {
                             "type": [
                               "string",
                               "null"
