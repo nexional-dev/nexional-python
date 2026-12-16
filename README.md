@@ -14,7 +14,7 @@ pip install nexional
 
 ## Getting started
 
-Create an API key in the Dashboard under **Empresa → Desarrolladores** (Business → Developers). An
+Create an API key in the Dashboard under **Business → Developers**. An
 `nxk_test_...` key works against a demo business, so no real data is touched.
 
 ```python
