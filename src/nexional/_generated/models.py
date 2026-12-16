@@ -79,6 +79,23 @@ class ContactCreate(NexionalModel):
     notes: Optional[str] = None
 
 
+class ContactLead(NexionalModel):
+    id: str
+    """lead_id para lead_qualifier.set_status."""
+    conversation_id: str
+    status: Literal['open', 'qualified', 'closed']
+    temperature: str
+    score: int
+    urgency: str
+    updated_at: Optional[datetime]
+
+
+class ContactLeads(NexionalModel):
+    contact_id: str
+    items: List[ContactLead]
+    """Un lead por conversación, del más reciente al más antiguo."""
+
+
 class ContactOut(NexionalModel):
     id: str
     name: Optional[str]
@@ -233,6 +250,10 @@ class Incident(NexionalModel):
     created_at: datetime
 
 
+class IncidentCommentIn(NexionalModel):
+    text: str
+
+
 class IncidentDetail(NexionalModel):
     id: str
     title: str
@@ -248,12 +269,55 @@ class IncidentDetail(NexionalModel):
     closed_at: Optional[datetime]
 
 
+class IncidentDraft(NexionalModel):
+    description: str
+    """Qué le pasa al cliente. Es el texto principal de la incidencia."""
+    priority: Optional[Literal['normal', 'alta', 'urgente']] = None
+    category: Optional[str] = None
+    """Tipo de incidencia; se usa como título si se indica."""
+    context: Optional[str] = None
+    """Datos de contexto (pedido, cliente, canal...). Sin contraseñas ni datos de pago."""
+
+
+class IncidentStatusIn(NexionalModel):
+    status: Literal['open', 'in_progress', 'resolved', 'closed']
+    priority: Optional[Literal['normal', 'alta', 'urgente']] = None
+
+
+class KBDocumentCreated(NexionalModel):
+    id: str
+    title: str
+    kind: str
+    status: str
+    created_at: Optional[datetime] = None
+
+
+class KBTextDraft(NexionalModel):
+    text: str
+    """Información confirmada de tu negocio (precios, horarios, políticas...). El Bot la usará al responder."""
+    title: Optional[str] = None
+    """Si se omite, se genera a partir del texto."""
+    channel_types: Optional[List[str]] = None
+    """Limita el documento a estos tipos de canal (p. ej. whatsapp, webchat). Vacío: todos."""
+
+
 class LeadOut(NexionalModel):
     temperature: Optional[str]
     """hot | warm | cold"""
     score: Optional[int]
     scored_at: Optional[datetime]
     origin: Optional[str]
+
+
+class LeadStatusIn(NexionalModel):
+    status: Literal['open', 'qualified', 'closed']
+
+
+class LeadStatusOut(NexionalModel):
+    id: str
+    contact_id: Optional[str]
+    conversation_id: str
+    status: str
 
 
 class MessageOut(NexionalModel):
@@ -476,6 +540,11 @@ class QueryPageIncident(NexionalModel):
 
 class QueryPageQualifiedContact(NexionalModel):
     items: List[QualifiedContact]
+    next_offset: Optional[int]
+
+
+class QueryPageSupplierInvoice(NexionalModel):
+    items: List[SupplierInvoice]
     next_offset: Optional[int]
 
 
@@ -723,6 +792,22 @@ class StatsResult(NexionalModel):
     metrics: Optional[List[Metric]] = None
 
 
+class SupplierInvoice(NexionalModel):
+    id: str
+    supplier_name: Optional[str]
+    supplier_tax_id_masked: Optional[str]
+    """Solo los cuatro últimos caracteres del NIF."""
+    document_number: Optional[str]
+    document_date: Optional[datetime]
+    due_date: Optional[datetime]
+    currency: str
+    subtotal_amount: Optional[str]
+    tax_amount: Optional[str]
+    total_amount: Optional[str]
+    status: str
+    review_required: bool
+
+
 class TagsChangeIn(NexionalModel):
     add: Optional[List[str]] = None
     remove: Optional[List[str]] = None
@@ -775,6 +860,8 @@ ChannelOut.model_rebuild()
 Closure.model_rebuild()
 ConnectionStatus.model_rebuild()
 ContactCreate.model_rebuild()
+ContactLead.model_rebuild()
+ContactLeads.model_rebuild()
 ContactOut.model_rebuild()
 ContactPage.model_rebuild()
 ContactUpdate.model_rebuild()
@@ -791,8 +878,15 @@ FlowDetail.model_rebuild()
 FlowSummary.model_rebuild()
 FollowerGrowth.model_rebuild()
 Incident.model_rebuild()
+IncidentCommentIn.model_rebuild()
 IncidentDetail.model_rebuild()
+IncidentDraft.model_rebuild()
+IncidentStatusIn.model_rebuild()
+KBDocumentCreated.model_rebuild()
+KBTextDraft.model_rebuild()
 LeadOut.model_rebuild()
+LeadStatusIn.model_rebuild()
+LeadStatusOut.model_rebuild()
 MessageOut.model_rebuild()
 MessagePage.model_rebuild()
 Metric.model_rebuild()
@@ -822,6 +916,7 @@ QueryPageDocument.model_rebuild()
 QueryPageFlowSummary.model_rebuild()
 QueryPageIncident.model_rebuild()
 QueryPageQualifiedContact.model_rebuild()
+QueryPageSupplierInvoice.model_rebuild()
 QuestionOption.model_rebuild()
 QuoteAnswer.model_rebuild()
 QuoteCreatedOut.model_rebuild()
@@ -850,6 +945,7 @@ SlotOut.model_rebuild()
 StageItem.model_rebuild()
 StageTotal.model_rebuild()
 StatsResult.model_rebuild()
+SupplierInvoice.model_rebuild()
 TagsChangeIn.model_rebuild()
 TemplateItem.model_rebuild()
 TemplateQuestion.model_rebuild()
@@ -868,6 +964,8 @@ __all__ = [
     'Closure',
     'ConnectionStatus',
     'ContactCreate',
+    'ContactLead',
+    'ContactLeads',
     'ContactOut',
     'ContactPage',
     'ContactUpdate',
@@ -884,8 +982,15 @@ __all__ = [
     'FlowSummary',
     'FollowerGrowth',
     'Incident',
+    'IncidentCommentIn',
     'IncidentDetail',
+    'IncidentDraft',
+    'IncidentStatusIn',
+    'KBDocumentCreated',
+    'KBTextDraft',
     'LeadOut',
+    'LeadStatusIn',
+    'LeadStatusOut',
     'MessageOut',
     'MessagePage',
     'Metric',
@@ -915,6 +1020,7 @@ __all__ = [
     'QueryPageFlowSummary',
     'QueryPageIncident',
     'QueryPageQualifiedContact',
+    'QueryPageSupplierInvoice',
     'QuestionOption',
     'QuoteAnswer',
     'QuoteCreatedOut',
@@ -943,6 +1049,7 @@ __all__ = [
     'StageItem',
     'StageTotal',
     'StatsResult',
+    'SupplierInvoice',
     'TagsChangeIn',
     'TemplateItem',
     'TemplateQuestion',

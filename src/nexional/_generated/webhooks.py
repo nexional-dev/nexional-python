@@ -367,6 +367,222 @@ class MarketingPostFailedEvent(NexionalModel):
     data: MarketingPostFailedEventData
 
 
+class QuoteReadyEventDataQuote(NexionalModel):
+    reference: Optional[str] = None
+    status: Optional[str] = None
+    template_title: Optional[str] = None
+    currency: Optional[str] = None
+    customer_name: Optional[str] = None
+    customer_email: Optional[str] = None
+    customer_phone: Optional[str] = None
+    id: Optional[str] = None
+    total: Optional[Union[float, str]] = None
+    """Importe decimal."""
+    created_at: Optional[datetime] = None
+    expires_at: Optional[datetime] = None
+
+
+class QuoteReadyEventData(NexionalModel):
+    quote: Optional[QuoteReadyEventDataQuote] = None
+
+
+class QuoteReadyEvent(NexionalModel):
+    """Presupuesto calculado"""
+    id: str
+    type: Literal['quote.ready']
+    created_at: datetime
+    api_version: Literal['v1']
+    data: QuoteReadyEventData
+
+
+class CrmOpportunityCreatedEventDataOpportunity(NexionalModel):
+    title: Optional[str] = None
+    stage_name: Optional[str] = None
+    previous_stage_name: Optional[str] = None
+    currency: Optional[str] = None
+    lost_reason: Optional[str] = None
+    source: Optional[str] = None
+    id: Optional[str] = None
+    status: Optional[Literal['open', 'won', 'lost', None]] = None
+    pipeline_id: Optional[str] = None
+    stage_id: Optional[str] = None
+    previous_stage_id: Optional[str] = None
+    contact_id: Optional[str] = None
+    owner_member_id: Optional[str] = None
+    value: Optional[Union[float, str]] = None
+    """Importe decimal."""
+    expected_close_date: Optional[date] = None
+    closed_at: Optional[datetime] = None
+
+
+class CrmOpportunityCreatedEventData(NexionalModel):
+    opportunity: Optional[CrmOpportunityCreatedEventDataOpportunity] = None
+
+
+class CrmOpportunityCreatedEvent(NexionalModel):
+    """Oportunidad creada"""
+    id: str
+    type: Literal['crm.opportunity.created']
+    created_at: datetime
+    api_version: Literal['v1']
+    data: CrmOpportunityCreatedEventData
+
+
+class CrmOpportunityStageChangedEventDataOpportunity(NexionalModel):
+    title: Optional[str] = None
+    stage_name: Optional[str] = None
+    previous_stage_name: Optional[str] = None
+    currency: Optional[str] = None
+    lost_reason: Optional[str] = None
+    source: Optional[str] = None
+    id: Optional[str] = None
+    status: Optional[Literal['open', 'won', 'lost', None]] = None
+    pipeline_id: Optional[str] = None
+    stage_id: Optional[str] = None
+    previous_stage_id: Optional[str] = None
+    contact_id: Optional[str] = None
+    owner_member_id: Optional[str] = None
+    value: Optional[Union[float, str]] = None
+    """Importe decimal."""
+    expected_close_date: Optional[date] = None
+    closed_at: Optional[datetime] = None
+
+
+class CrmOpportunityStageChangedEventData(NexionalModel):
+    opportunity: Optional[CrmOpportunityStageChangedEventDataOpportunity] = None
+
+
+class CrmOpportunityStageChangedEvent(NexionalModel):
+    """Oportunidad cambiada de etapa"""
+    id: str
+    type: Literal['crm.opportunity.stage_changed']
+    created_at: datetime
+    api_version: Literal['v1']
+    data: CrmOpportunityStageChangedEventData
+
+
+class CrmOpportunityWonEventDataOpportunity(NexionalModel):
+    title: Optional[str] = None
+    stage_name: Optional[str] = None
+    previous_stage_name: Optional[str] = None
+    currency: Optional[str] = None
+    lost_reason: Optional[str] = None
+    source: Optional[str] = None
+    id: Optional[str] = None
+    status: Optional[Literal['open', 'won', 'lost', None]] = None
+    pipeline_id: Optional[str] = None
+    stage_id: Optional[str] = None
+    previous_stage_id: Optional[str] = None
+    contact_id: Optional[str] = None
+    owner_member_id: Optional[str] = None
+    value: Optional[Union[float, str]] = None
+    """Importe decimal."""
+    expected_close_date: Optional[date] = None
+    closed_at: Optional[datetime] = None
+
+
+class CrmOpportunityWonEventData(NexionalModel):
+    opportunity: Optional[CrmOpportunityWonEventDataOpportunity] = None
+
+
+class CrmOpportunityWonEvent(NexionalModel):
+    """Oportunidad ganada"""
+    id: str
+    type: Literal['crm.opportunity.won']
+    created_at: datetime
+    api_version: Literal['v1']
+    data: CrmOpportunityWonEventData
+
+
+class CrmOpportunityLostEventDataOpportunity(NexionalModel):
+    title: Optional[str] = None
+    stage_name: Optional[str] = None
+    previous_stage_name: Optional[str] = None
+    currency: Optional[str] = None
+    lost_reason: Optional[str] = None
+    source: Optional[str] = None
+    id: Optional[str] = None
+    status: Optional[Literal['open', 'won', 'lost', None]] = None
+    pipeline_id: Optional[str] = None
+    stage_id: Optional[str] = None
+    previous_stage_id: Optional[str] = None
+    contact_id: Optional[str] = None
+    owner_member_id: Optional[str] = None
+    value: Optional[Union[float, str]] = None
+    """Importe decimal."""
+    expected_close_date: Optional[date] = None
+    closed_at: Optional[datetime] = None
+
+
+class CrmOpportunityLostEventData(NexionalModel):
+    opportunity: Optional[CrmOpportunityLostEventDataOpportunity] = None
+
+
+class CrmOpportunityLostEvent(NexionalModel):
+    """Oportunidad perdida"""
+    id: str
+    type: Literal['crm.opportunity.lost']
+    created_at: datetime
+    api_version: Literal['v1']
+    data: CrmOpportunityLostEventData
+
+
+class WorkflowRunSucceededEventDataRun(NexionalModel):
+    workflow_name: Optional[str] = None
+    trigger_event: Optional[str] = None
+    error_code: Optional[str] = None
+    id: Optional[str] = None
+    workflow_id: Optional[str] = None
+    status: Optional[Literal['succeeded', 'partial', 'failed', None]] = None
+    version_number: Optional[int] = None
+    steps_total: Optional[int] = None
+    steps_succeeded: Optional[int] = None
+    steps_failed: Optional[int] = None
+    started_at: Optional[datetime] = None
+    finished_at: Optional[datetime] = None
+
+
+class WorkflowRunSucceededEventData(NexionalModel):
+    run: Optional[WorkflowRunSucceededEventDataRun] = None
+
+
+class WorkflowRunSucceededEvent(NexionalModel):
+    """Ejecución de flujo completada"""
+    id: str
+    type: Literal['workflow.run.succeeded']
+    created_at: datetime
+    api_version: Literal['v1']
+    data: WorkflowRunSucceededEventData
+
+
+class WorkflowRunFailedEventDataRun(NexionalModel):
+    workflow_name: Optional[str] = None
+    trigger_event: Optional[str] = None
+    error_code: Optional[str] = None
+    id: Optional[str] = None
+    workflow_id: Optional[str] = None
+    status: Optional[Literal['succeeded', 'partial', 'failed', None]] = None
+    version_number: Optional[int] = None
+    steps_total: Optional[int] = None
+    steps_succeeded: Optional[int] = None
+    steps_failed: Optional[int] = None
+    started_at: Optional[datetime] = None
+    finished_at: Optional[datetime] = None
+
+
+class WorkflowRunFailedEventData(NexionalModel):
+    run: Optional[WorkflowRunFailedEventDataRun] = None
+
+
+class WorkflowRunFailedEvent(NexionalModel):
+    """Ejecución de flujo con errores"""
+    id: str
+    type: Literal['workflow.run.failed']
+    created_at: datetime
+    api_version: Literal['v1']
+    data: WorkflowRunFailedEventData
+
+
 class WebhookTestEventData(NexionalModel):
     message: Optional[str] = None
 
@@ -386,6 +602,18 @@ ContactCreatedEventDataContact.model_rebuild()
 ContactUpdatedEvent.model_rebuild()
 ContactUpdatedEventData.model_rebuild()
 ContactUpdatedEventDataContact.model_rebuild()
+CrmOpportunityCreatedEvent.model_rebuild()
+CrmOpportunityCreatedEventData.model_rebuild()
+CrmOpportunityCreatedEventDataOpportunity.model_rebuild()
+CrmOpportunityLostEvent.model_rebuild()
+CrmOpportunityLostEventData.model_rebuild()
+CrmOpportunityLostEventDataOpportunity.model_rebuild()
+CrmOpportunityStageChangedEvent.model_rebuild()
+CrmOpportunityStageChangedEventData.model_rebuild()
+CrmOpportunityStageChangedEventDataOpportunity.model_rebuild()
+CrmOpportunityWonEvent.model_rebuild()
+CrmOpportunityWonEventData.model_rebuild()
+CrmOpportunityWonEventDataOpportunity.model_rebuild()
 IncidentClosedEvent.model_rebuild()
 IncidentClosedEventData.model_rebuild()
 IncidentClosedEventDataIncident.model_rebuild()
@@ -409,6 +637,9 @@ MessageReceivedEventDataChannel.model_rebuild()
 MessageReceivedEventDataContact.model_rebuild()
 MessageReceivedEventDataConversation.model_rebuild()
 MessageReceivedEventDataMessage.model_rebuild()
+QuoteReadyEvent.model_rebuild()
+QuoteReadyEventData.model_rebuild()
+QuoteReadyEventDataQuote.model_rebuild()
 ReservationCancelledEvent.model_rebuild()
 ReservationCancelledEventData.model_rebuild()
 ReservationCancelledEventDataReservation.model_rebuild()
@@ -426,6 +657,12 @@ ReservationUpdatedEventData.model_rebuild()
 ReservationUpdatedEventDataReservation.model_rebuild()
 WebhookTestEvent.model_rebuild()
 WebhookTestEventData.model_rebuild()
+WorkflowRunFailedEvent.model_rebuild()
+WorkflowRunFailedEventData.model_rebuild()
+WorkflowRunFailedEventDataRun.model_rebuild()
+WorkflowRunSucceededEvent.model_rebuild()
+WorkflowRunSucceededEventData.model_rebuild()
+WorkflowRunSucceededEventDataRun.model_rebuild()
 
 WebhookEvent = Annotated[
     Union[
@@ -442,6 +679,13 @@ WebhookEvent = Annotated[
         LeadQualifiedEvent,
         MarketingPostPublishedEvent,
         MarketingPostFailedEvent,
+        QuoteReadyEvent,
+        CrmOpportunityCreatedEvent,
+        CrmOpportunityStageChangedEvent,
+        CrmOpportunityWonEvent,
+        CrmOpportunityLostEvent,
+        WorkflowRunSucceededEvent,
+        WorkflowRunFailedEvent,
         WebhookTestEvent,
     ],
     Field(discriminator="type"),
@@ -461,6 +705,13 @@ WEBHOOK_EVENT_TYPES = (
     'lead.qualified',
     'marketing.post.published',
     'marketing.post.failed',
+    'quote.ready',
+    'crm.opportunity.created',
+    'crm.opportunity.stage_changed',
+    'crm.opportunity.won',
+    'crm.opportunity.lost',
+    'workflow.run.succeeded',
+    'workflow.run.failed',
     'webhook.test',
 )
 
@@ -471,6 +722,18 @@ __all__ = [
     'ContactUpdatedEvent',
     'ContactUpdatedEventData',
     'ContactUpdatedEventDataContact',
+    'CrmOpportunityCreatedEvent',
+    'CrmOpportunityCreatedEventData',
+    'CrmOpportunityCreatedEventDataOpportunity',
+    'CrmOpportunityLostEvent',
+    'CrmOpportunityLostEventData',
+    'CrmOpportunityLostEventDataOpportunity',
+    'CrmOpportunityStageChangedEvent',
+    'CrmOpportunityStageChangedEventData',
+    'CrmOpportunityStageChangedEventDataOpportunity',
+    'CrmOpportunityWonEvent',
+    'CrmOpportunityWonEventData',
+    'CrmOpportunityWonEventDataOpportunity',
     'IncidentClosedEvent',
     'IncidentClosedEventData',
     'IncidentClosedEventDataIncident',
@@ -494,6 +757,9 @@ __all__ = [
     'MessageReceivedEventDataContact',
     'MessageReceivedEventDataConversation',
     'MessageReceivedEventDataMessage',
+    'QuoteReadyEvent',
+    'QuoteReadyEventData',
+    'QuoteReadyEventDataQuote',
     'ReservationCancelledEvent',
     'ReservationCancelledEventData',
     'ReservationCancelledEventDataReservation',
@@ -511,6 +777,12 @@ __all__ = [
     'ReservationUpdatedEventDataReservation',
     'WebhookTestEvent',
     'WebhookTestEventData',
+    'WorkflowRunFailedEvent',
+    'WorkflowRunFailedEventData',
+    'WorkflowRunFailedEventDataRun',
+    'WorkflowRunSucceededEvent',
+    'WorkflowRunSucceededEventData',
+    'WorkflowRunSucceededEventDataRun',
     'WebhookEvent',
     'WEBHOOK_EVENT_TYPES',
 ]

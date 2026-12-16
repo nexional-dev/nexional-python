@@ -36,6 +36,23 @@ class SyncOperations:
         """
         return self._api.request('POST', f"/contacts/{_p(contact_id)}/notes", ContactOut, query=None, body={'text': text}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
 
+    def add_knowledge_text(self, *, text: str, title: Union[str, NotGiven] = NOT_GIVEN, channel_types: Union[List[str], NotGiven] = NOT_GIVEN, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> KBDocumentCreated:
+        """
+        Añadir un documento de texto
+
+        Scopes: ``kb:write``.
+
+        Envía una ``Idempotency-Key`` automática (o la tuya en ``idempotency_key``): reintentar es seguro.
+
+        ``POST /kb/documents``
+
+        Args:
+            text: Información confirmada de tu negocio (precios, horarios, políticas...). El Bot la usará al responder.
+            title: Si se omite, se genera a partir del texto.
+            channel_types: Limita el documento a estos tipos de canal (p. ej. whatsapp, webchat). Vacío: todos.
+        """
+        return self._api.request('POST', f"/kb/documents", KBDocumentCreated, query=None, body={'text': text, 'title': title, 'channel_types': channel_types}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
+
     def assign_conversation(self, conversation_id: str, *, member_id: Optional[str], idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> ConversationStateOut:
         """
         Asignar una conversación
@@ -72,6 +89,18 @@ class SyncOperations:
         ``POST /contacts/{contact_id}/tags``
         """
         return self._api.request('POST', f"/contacts/{_p(contact_id)}/tags", ContactOut, query=None, body={'add': add, 'remove': remove}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
+
+    def comment_incident(self, incident_id: str, *, text: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> IncidentDetail:
+        """
+        Comentar una incidencia
+
+        Scopes: ``incidents:write``.
+
+        Envía una ``Idempotency-Key`` automática (o la tuya en ``idempotency_key``): reintentar es seguro.
+
+        ``POST /incidents/{incident_id}/comments``
+        """
+        return self._api.request('POST', f"/incidents/{_p(incident_id)}/comments", IncidentDetail, query=None, body={'text': text}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
 
     def create_contact(self, *, name: Union[Optional[str], NotGiven] = NOT_GIVEN, email: Union[Optional[str], NotGiven] = NOT_GIVEN, phone: Union[Optional[str], NotGiven] = NOT_GIVEN, external_ref: Union[Optional[str], NotGiven] = NOT_GIVEN, tags: Union[List[str], NotGiven] = NOT_GIVEN, notes: Union[Optional[str], NotGiven] = NOT_GIVEN, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> ContactOut:
         """
@@ -313,6 +342,16 @@ class SyncOperations:
         """
         return self._api.page('GET', f"/connections", QueryPageConnectionStatus, PageSpec('items', 'next_offset', 'offset'), query={'limit': limit, 'offset': offset}, body=None, idempotent=False, idempotency_key=None, options=request_options)
 
+    def list_contact_leads(self, contact_id: str, *, request_options: Optional[RequestOptions] = None) -> ContactLeads:
+        """
+        Leads de un contacto (uno por conversación)
+
+        Scopes: ``leads:read``.
+
+        ``GET /contacts/{contact_id}/leads``
+        """
+        return self._api.request('GET', f"/contacts/{_p(contact_id)}/leads", ContactLeads, query=None, body=None, idempotent=False, idempotency_key=None, options=request_options)
+
     def list_contacts(self, *, limit: Union[int, NotGiven] = NOT_GIVEN, cursor: Union[Optional[str], NotGiven] = NOT_GIVEN, search: Union[Optional[str], NotGiven] = NOT_GIVEN, tag: Union[Optional[str], NotGiven] = NOT_GIVEN, status: Union[Optional[str], NotGiven] = NOT_GIVEN, lead_temperature: Union[Optional[str], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> SyncPage[ContactOut, ContactPage]:
         """
         Listar contactos
@@ -520,6 +559,24 @@ class SyncOperations:
         """
         return self._api.page('GET', f"/reservations", ReservationPage, PageSpec('data', 'next_cursor', 'cursor'), query={'status': status, 'contact_id': contact_id, 'service_id': service_id, 'resource_id': resource_id, 'start_from': start_from, 'start_to': start_to, 'limit': limit, 'cursor': cursor}, body=None, idempotent=False, idempotency_key=None, options=request_options)
 
+    def list_supplier_invoices(self, *, limit: Union[int, NotGiven] = NOT_GIVEN, offset: Union[int, NotGiven] = NOT_GIVEN, query: Union[Optional[str], NotGiven] = NOT_GIVEN, review_required: Union[Optional[bool], NotGiven] = NOT_GIVEN, status: Union[Optional[str], NotGiven] = NOT_GIVEN, date_from: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, date_to: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> SyncPage[SupplierInvoice, QueryPageSupplierInvoice]:
+        """
+        Facturas de proveedor (sin archivo ni NIF completo, #773)
+
+        Scopes: ``invoices:read``.
+
+        Devuelve la primera página; itera el resultado para recorrer todas.
+
+        ``GET /supplier-invoices``
+
+        Args:
+            limit: Tamaño de página (1–100).
+            status: Estado de registro, p. ej. pending o applied.
+            date_from: Fecha de factura desde (incluida).
+            date_to: Fecha de factura hasta (incluida).
+        """
+        return self._api.page('GET', f"/supplier-invoices", QueryPageSupplierInvoice, PageSpec('items', 'next_offset', 'offset'), query={'limit': limit, 'offset': offset, 'query': query, 'review_required': review_required, 'status': status, 'date_from': date_from, 'date_to': date_to}, body=None, idempotent=False, idempotency_key=None, options=request_options)
+
     def list_workflow_runs(self, workflow_id: str, *, status: Union[Optional[str], NotGiven] = NOT_GIVEN, limit: Union[int, NotGiven] = NOT_GIVEN, cursor: Union[Optional[str], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> SyncPage[RunItem, RunsPage]:
         """
         Ejecuciones de un flujo
@@ -562,6 +619,23 @@ class SyncOperations:
         ``POST /crm/opportunities/{opportunity_id}/move``
         """
         return self._api.request('POST', f"/crm/opportunities/{_p(opportunity_id)}/move", OpportunityOut, query=None, body={'stage_id': stage_id, 'position': position, 'version': version, 'lost_reason': lost_reason}, idempotent=False, idempotency_key=None, options=request_options)
+
+    def open_incident(self, *, description: str, priority: Union[Literal['normal', 'alta', 'urgente'], NotGiven] = NOT_GIVEN, category: Union[Optional[str], NotGiven] = NOT_GIVEN, context: Union[Optional[str], NotGiven] = NOT_GIVEN, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> IncidentDetail:
+        """
+        Abrir una incidencia
+
+        Scopes: ``incidents:write``.
+
+        Envía una ``Idempotency-Key`` automática (o la tuya en ``idempotency_key``): reintentar es seguro.
+
+        ``POST /incidents``
+
+        Args:
+            description: Qué le pasa al cliente. Es el texto principal de la incidencia.
+            category: Tipo de incidencia; se usa como título si se indica.
+            context: Datos de contexto (pedido, cliente, canal...). Sin contraseñas ni datos de pago.
+        """
+        return self._api.request('POST', f"/incidents", IncidentDetail, query=None, body={'description': description, 'priority': priority, 'category': category, 'context': context}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
 
     def reschedule_reservation(self, reservation_id: str, *, start_at: Union[datetime, str], resource_id: Union[Optional[str], NotGiven] = NOT_GIVEN, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> ReservationOut:
         """
@@ -648,6 +722,30 @@ class SyncOperations:
         """
         return self._api.request('POST', f"/conversations/{_p(conversation_id)}/status", ConversationStateOut, query=None, body={'status': status}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
 
+    def set_incident_status(self, incident_id: str, *, status: Literal['open', 'in_progress', 'resolved', 'closed'], priority: Union[Optional[Literal['normal', 'alta', 'urgente']], NotGiven] = NOT_GIVEN, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> IncidentDetail:
+        """
+        Cambiar el estado de una incidencia
+
+        Scopes: ``incidents:write``.
+
+        Envía una ``Idempotency-Key`` automática (o la tuya en ``idempotency_key``): reintentar es seguro.
+
+        ``POST /incidents/{incident_id}/status``
+        """
+        return self._api.request('POST', f"/incidents/{_p(incident_id)}/status", IncidentDetail, query=None, body={'status': status, 'priority': priority}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
+
+    def set_lead_status(self, lead_id: str, *, status: Literal['open', 'qualified', 'closed'], idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> LeadStatusOut:
+        """
+        Cambiar el estado de un lead
+
+        Scopes: ``leads:write``.
+
+        Envía una ``Idempotency-Key`` automática (o la tuya en ``idempotency_key``): reintentar es seguro.
+
+        ``POST /leads/{lead_id}/status``
+        """
+        return self._api.request('POST', f"/leads/{_p(lead_id)}/status", LeadStatusOut, query=None, body={'status': status}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
+
     def submit_post(self, post_id: str, *, request_options: Optional[RequestOptions] = None) -> PostDetail:
         """
         Enviar un borrador a aprobación
@@ -711,6 +809,23 @@ class AsyncOperations:
         """
         return await self._api.request('POST', f"/contacts/{_p(contact_id)}/notes", ContactOut, query=None, body={'text': text}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
 
+    async def add_knowledge_text(self, *, text: str, title: Union[str, NotGiven] = NOT_GIVEN, channel_types: Union[List[str], NotGiven] = NOT_GIVEN, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> KBDocumentCreated:
+        """
+        Añadir un documento de texto
+
+        Scopes: ``kb:write``.
+
+        Envía una ``Idempotency-Key`` automática (o la tuya en ``idempotency_key``): reintentar es seguro.
+
+        ``POST /kb/documents``
+
+        Args:
+            text: Información confirmada de tu negocio (precios, horarios, políticas...). El Bot la usará al responder.
+            title: Si se omite, se genera a partir del texto.
+            channel_types: Limita el documento a estos tipos de canal (p. ej. whatsapp, webchat). Vacío: todos.
+        """
+        return await self._api.request('POST', f"/kb/documents", KBDocumentCreated, query=None, body={'text': text, 'title': title, 'channel_types': channel_types}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
+
     async def assign_conversation(self, conversation_id: str, *, member_id: Optional[str], idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> ConversationStateOut:
         """
         Asignar una conversación
@@ -747,6 +862,18 @@ class AsyncOperations:
         ``POST /contacts/{contact_id}/tags``
         """
         return await self._api.request('POST', f"/contacts/{_p(contact_id)}/tags", ContactOut, query=None, body={'add': add, 'remove': remove}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
+
+    async def comment_incident(self, incident_id: str, *, text: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> IncidentDetail:
+        """
+        Comentar una incidencia
+
+        Scopes: ``incidents:write``.
+
+        Envía una ``Idempotency-Key`` automática (o la tuya en ``idempotency_key``): reintentar es seguro.
+
+        ``POST /incidents/{incident_id}/comments``
+        """
+        return await self._api.request('POST', f"/incidents/{_p(incident_id)}/comments", IncidentDetail, query=None, body={'text': text}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
 
     async def create_contact(self, *, name: Union[Optional[str], NotGiven] = NOT_GIVEN, email: Union[Optional[str], NotGiven] = NOT_GIVEN, phone: Union[Optional[str], NotGiven] = NOT_GIVEN, external_ref: Union[Optional[str], NotGiven] = NOT_GIVEN, tags: Union[List[str], NotGiven] = NOT_GIVEN, notes: Union[Optional[str], NotGiven] = NOT_GIVEN, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> ContactOut:
         """
@@ -988,6 +1115,16 @@ class AsyncOperations:
         """
         return self._api.page_async('GET', f"/connections", QueryPageConnectionStatus, PageSpec('items', 'next_offset', 'offset'), query={'limit': limit, 'offset': offset}, body=None, idempotent=False, idempotency_key=None, options=request_options)
 
+    async def list_contact_leads(self, contact_id: str, *, request_options: Optional[RequestOptions] = None) -> ContactLeads:
+        """
+        Leads de un contacto (uno por conversación)
+
+        Scopes: ``leads:read``.
+
+        ``GET /contacts/{contact_id}/leads``
+        """
+        return await self._api.request('GET', f"/contacts/{_p(contact_id)}/leads", ContactLeads, query=None, body=None, idempotent=False, idempotency_key=None, options=request_options)
+
     def list_contacts(self, *, limit: Union[int, NotGiven] = NOT_GIVEN, cursor: Union[Optional[str], NotGiven] = NOT_GIVEN, search: Union[Optional[str], NotGiven] = NOT_GIVEN, tag: Union[Optional[str], NotGiven] = NOT_GIVEN, status: Union[Optional[str], NotGiven] = NOT_GIVEN, lead_temperature: Union[Optional[str], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> AsyncPageRequest[ContactOut, ContactPage]:
         """
         Listar contactos
@@ -1195,6 +1332,24 @@ class AsyncOperations:
         """
         return self._api.page_async('GET', f"/reservations", ReservationPage, PageSpec('data', 'next_cursor', 'cursor'), query={'status': status, 'contact_id': contact_id, 'service_id': service_id, 'resource_id': resource_id, 'start_from': start_from, 'start_to': start_to, 'limit': limit, 'cursor': cursor}, body=None, idempotent=False, idempotency_key=None, options=request_options)
 
+    def list_supplier_invoices(self, *, limit: Union[int, NotGiven] = NOT_GIVEN, offset: Union[int, NotGiven] = NOT_GIVEN, query: Union[Optional[str], NotGiven] = NOT_GIVEN, review_required: Union[Optional[bool], NotGiven] = NOT_GIVEN, status: Union[Optional[str], NotGiven] = NOT_GIVEN, date_from: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, date_to: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> AsyncPageRequest[SupplierInvoice, QueryPageSupplierInvoice]:
+        """
+        Facturas de proveedor (sin archivo ni NIF completo, #773)
+
+        Scopes: ``invoices:read``.
+
+        Con ``await`` devuelve la primera página; con ``async for`` recorre todas.
+
+        ``GET /supplier-invoices``
+
+        Args:
+            limit: Tamaño de página (1–100).
+            status: Estado de registro, p. ej. pending o applied.
+            date_from: Fecha de factura desde (incluida).
+            date_to: Fecha de factura hasta (incluida).
+        """
+        return self._api.page_async('GET', f"/supplier-invoices", QueryPageSupplierInvoice, PageSpec('items', 'next_offset', 'offset'), query={'limit': limit, 'offset': offset, 'query': query, 'review_required': review_required, 'status': status, 'date_from': date_from, 'date_to': date_to}, body=None, idempotent=False, idempotency_key=None, options=request_options)
+
     def list_workflow_runs(self, workflow_id: str, *, status: Union[Optional[str], NotGiven] = NOT_GIVEN, limit: Union[int, NotGiven] = NOT_GIVEN, cursor: Union[Optional[str], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> AsyncPageRequest[RunItem, RunsPage]:
         """
         Ejecuciones de un flujo
@@ -1237,6 +1392,23 @@ class AsyncOperations:
         ``POST /crm/opportunities/{opportunity_id}/move``
         """
         return await self._api.request('POST', f"/crm/opportunities/{_p(opportunity_id)}/move", OpportunityOut, query=None, body={'stage_id': stage_id, 'position': position, 'version': version, 'lost_reason': lost_reason}, idempotent=False, idempotency_key=None, options=request_options)
+
+    async def open_incident(self, *, description: str, priority: Union[Literal['normal', 'alta', 'urgente'], NotGiven] = NOT_GIVEN, category: Union[Optional[str], NotGiven] = NOT_GIVEN, context: Union[Optional[str], NotGiven] = NOT_GIVEN, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> IncidentDetail:
+        """
+        Abrir una incidencia
+
+        Scopes: ``incidents:write``.
+
+        Envía una ``Idempotency-Key`` automática (o la tuya en ``idempotency_key``): reintentar es seguro.
+
+        ``POST /incidents``
+
+        Args:
+            description: Qué le pasa al cliente. Es el texto principal de la incidencia.
+            category: Tipo de incidencia; se usa como título si se indica.
+            context: Datos de contexto (pedido, cliente, canal...). Sin contraseñas ni datos de pago.
+        """
+        return await self._api.request('POST', f"/incidents", IncidentDetail, query=None, body={'description': description, 'priority': priority, 'category': category, 'context': context}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
 
     async def reschedule_reservation(self, reservation_id: str, *, start_at: Union[datetime, str], resource_id: Union[Optional[str], NotGiven] = NOT_GIVEN, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> ReservationOut:
         """
@@ -1322,6 +1494,30 @@ class AsyncOperations:
             status: open: atención automática; human: al Equipo; closed: cerrada.
         """
         return await self._api.request('POST', f"/conversations/{_p(conversation_id)}/status", ConversationStateOut, query=None, body={'status': status}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
+
+    async def set_incident_status(self, incident_id: str, *, status: Literal['open', 'in_progress', 'resolved', 'closed'], priority: Union[Optional[Literal['normal', 'alta', 'urgente']], NotGiven] = NOT_GIVEN, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> IncidentDetail:
+        """
+        Cambiar el estado de una incidencia
+
+        Scopes: ``incidents:write``.
+
+        Envía una ``Idempotency-Key`` automática (o la tuya en ``idempotency_key``): reintentar es seguro.
+
+        ``POST /incidents/{incident_id}/status``
+        """
+        return await self._api.request('POST', f"/incidents/{_p(incident_id)}/status", IncidentDetail, query=None, body={'status': status, 'priority': priority}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
+
+    async def set_lead_status(self, lead_id: str, *, status: Literal['open', 'qualified', 'closed'], idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> LeadStatusOut:
+        """
+        Cambiar el estado de un lead
+
+        Scopes: ``leads:write``.
+
+        Envía una ``Idempotency-Key`` automática (o la tuya en ``idempotency_key``): reintentar es seguro.
+
+        ``POST /leads/{lead_id}/status``
+        """
+        return await self._api.request('POST', f"/leads/{_p(lead_id)}/status", LeadStatusOut, query=None, body={'status': status}, idempotent=True, idempotency_key=idempotency_key, options=request_options)
 
     async def submit_post(self, post_id: str, *, request_options: Optional[RequestOptions] = None) -> PostDetail:
         """
