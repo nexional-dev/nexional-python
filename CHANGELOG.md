@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Read module statistics for a date range with the optional `date_from` and `date_to` parameters.
+
 ## 0.2.0
 
 - List supplier invoices and leads linked to a contact, and update lead status.
