@@ -1074,9 +1074,49 @@
                 90
               ],
               "type": "integer",
+              "description": "Últimos días hasta hoy. Se ignora si hay fechas.",
               "default": 30,
               "title": "Days"
-            }
+            },
+            "description": "Últimos días hasta hoy. Se ignora si hay fechas."
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Primer día (AAAA-MM-DD), junto con date_to.",
+              "title": "Date From"
+            },
+            "description": "Primer día (AAAA-MM-DD), junto con date_to."
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Último día incluido (AAAA-MM-DD). Máximo un año.",
+              "title": "Date To"
+            },
+            "description": "Último día incluido (AAAA-MM-DD). Máximo un año."
           }
         ],
         "responses": {
