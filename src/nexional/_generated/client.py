@@ -226,7 +226,7 @@ class SyncOperations:
         """
         return self._api.request('GET', f"/marketing/metrics", MetricsSummary, query={'days': days}, body=None, idempotent=False, idempotency_key=None, options=request_options)
 
-    def get_module_stats(self, *, module: Union[Optional[str], NotGiven] = NOT_GIVEN, days: Union[Literal[7, 14, 30, 90], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> StatsResult:
+    def get_module_stats(self, *, module: Union[Optional[str], NotGiven] = NOT_GIVEN, days: Union[Literal[7, 14, 30, 90], NotGiven] = NOT_GIVEN, date_from: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, date_to: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> StatsResult:
         """
         Métricas por módulo
 
@@ -236,8 +236,11 @@ class SyncOperations:
 
         Args:
             module: Clave del bloque. Omite para listar los disponibles.
+            days: Últimos días hasta hoy. Se ignora si hay fechas.
+            date_from: Primer día (AAAA-MM-DD), junto con date_to.
+            date_to: Último día incluido (AAAA-MM-DD). Máximo un año.
         """
-        return self._api.request('GET', f"/stats/modules", StatsResult, query={'module': module, 'days': days}, body=None, idempotent=False, idempotency_key=None, options=request_options)
+        return self._api.request('GET', f"/stats/modules", StatsResult, query={'module': module, 'days': days, 'date_from': date_from, 'date_to': date_to}, body=None, idempotent=False, idempotency_key=None, options=request_options)
 
     def get_opportunity(self, opportunity_id: str, *, request_options: Optional[RequestOptions] = None) -> OpportunityOut:
         """
@@ -999,7 +1002,7 @@ class AsyncOperations:
         """
         return await self._api.request('GET', f"/marketing/metrics", MetricsSummary, query={'days': days}, body=None, idempotent=False, idempotency_key=None, options=request_options)
 
-    async def get_module_stats(self, *, module: Union[Optional[str], NotGiven] = NOT_GIVEN, days: Union[Literal[7, 14, 30, 90], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> StatsResult:
+    async def get_module_stats(self, *, module: Union[Optional[str], NotGiven] = NOT_GIVEN, days: Union[Literal[7, 14, 30, 90], NotGiven] = NOT_GIVEN, date_from: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, date_to: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> StatsResult:
         """
         Métricas por módulo
 
@@ -1009,8 +1012,11 @@ class AsyncOperations:
 
         Args:
             module: Clave del bloque. Omite para listar los disponibles.
+            days: Últimos días hasta hoy. Se ignora si hay fechas.
+            date_from: Primer día (AAAA-MM-DD), junto con date_to.
+            date_to: Último día incluido (AAAA-MM-DD). Máximo un año.
         """
-        return await self._api.request('GET', f"/stats/modules", StatsResult, query={'module': module, 'days': days}, body=None, idempotent=False, idempotency_key=None, options=request_options)
+        return await self._api.request('GET', f"/stats/modules", StatsResult, query={'module': module, 'days': days, 'date_from': date_from, 'date_to': date_to}, body=None, idempotent=False, idempotency_key=None, options=request_options)
 
     async def get_opportunity(self, opportunity_id: str, *, request_options: Optional[RequestOptions] = None) -> OpportunityOut:
         """
