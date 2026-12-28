@@ -322,7 +322,7 @@ class SyncOperations:
 
     def list_assignees(self, *, request_options: Optional[RequestOptions] = None) -> AssigneesList:
         """
-        Personas que pueden recibir conversaciones (#772)
+        Personas que pueden recibir conversaciones
 
         Scopes: ``inbox:read``.
 
@@ -368,9 +368,9 @@ class SyncOperations:
         Args:
             limit: Tamaño de página (1–100).
             cursor: `next_cursor` de la página anterior.
-            tag: Etiqueta exacta (#770).
-            status: Estado del contacto (#770).
-            lead_temperature: Interés de lead (#770).
+            tag: Etiqueta exacta.
+            status: Estado del contacto.
+            lead_temperature: Interés de lead.
         """
         return self._api.page('GET', f"/contacts", ContactPage, PageSpec('data', 'next_cursor', 'cursor'), query={'limit': limit, 'cursor': cursor, 'search': search, 'tag': tag, 'status': status, 'lead_temperature': lead_temperature}, body=None, idempotent=False, idempotency_key=None, options=request_options)
 
@@ -554,8 +554,8 @@ class SyncOperations:
         ``GET /reservations``
 
         Args:
-            service_id: #770
-            resource_id: #770: asignada a este recurso o pedida con él.
+            service_id: Solo reservas de este servicio.
+            resource_id: Asignada a este recurso o pedida con él.
             start_from: Reservas que empiezan desde esta fecha (ISO 8601).
             limit: Tamaño de página (1–100).
             cursor: `next_cursor` de la página anterior.
@@ -564,7 +564,7 @@ class SyncOperations:
 
     def list_supplier_invoices(self, *, limit: Union[int, NotGiven] = NOT_GIVEN, offset: Union[int, NotGiven] = NOT_GIVEN, query: Union[Optional[str], NotGiven] = NOT_GIVEN, review_required: Union[Optional[bool], NotGiven] = NOT_GIVEN, status: Union[Optional[str], NotGiven] = NOT_GIVEN, date_from: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, date_to: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> SyncPage[SupplierInvoice, QueryPageSupplierInvoice]:
         """
-        Facturas de proveedor (sin archivo ni NIF completo, #773)
+        Facturas de proveedor (sin archivo ni NIF completo)
 
         Scopes: ``invoices:read``.
 
@@ -1098,7 +1098,7 @@ class AsyncOperations:
 
     async def list_assignees(self, *, request_options: Optional[RequestOptions] = None) -> AssigneesList:
         """
-        Personas que pueden recibir conversaciones (#772)
+        Personas que pueden recibir conversaciones
 
         Scopes: ``inbox:read``.
 
@@ -1144,9 +1144,9 @@ class AsyncOperations:
         Args:
             limit: Tamaño de página (1–100).
             cursor: `next_cursor` de la página anterior.
-            tag: Etiqueta exacta (#770).
-            status: Estado del contacto (#770).
-            lead_temperature: Interés de lead (#770).
+            tag: Etiqueta exacta.
+            status: Estado del contacto.
+            lead_temperature: Interés de lead.
         """
         return self._api.page_async('GET', f"/contacts", ContactPage, PageSpec('data', 'next_cursor', 'cursor'), query={'limit': limit, 'cursor': cursor, 'search': search, 'tag': tag, 'status': status, 'lead_temperature': lead_temperature}, body=None, idempotent=False, idempotency_key=None, options=request_options)
 
@@ -1330,8 +1330,8 @@ class AsyncOperations:
         ``GET /reservations``
 
         Args:
-            service_id: #770
-            resource_id: #770: asignada a este recurso o pedida con él.
+            service_id: Solo reservas de este servicio.
+            resource_id: Asignada a este recurso o pedida con él.
             start_from: Reservas que empiezan desde esta fecha (ISO 8601).
             limit: Tamaño de página (1–100).
             cursor: `next_cursor` de la página anterior.
@@ -1340,7 +1340,7 @@ class AsyncOperations:
 
     def list_supplier_invoices(self, *, limit: Union[int, NotGiven] = NOT_GIVEN, offset: Union[int, NotGiven] = NOT_GIVEN, query: Union[Optional[str], NotGiven] = NOT_GIVEN, review_required: Union[Optional[bool], NotGiven] = NOT_GIVEN, status: Union[Optional[str], NotGiven] = NOT_GIVEN, date_from: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, date_to: Union[Optional[Union[date, str]], NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> AsyncPageRequest[SupplierInvoice, QueryPageSupplierInvoice]:
         """
-        Facturas de proveedor (sin archivo ni NIF completo, #773)
+        Facturas de proveedor (sin archivo ni NIF completo)
 
         Scopes: ``invoices:read``.
 

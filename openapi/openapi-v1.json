@@ -1757,7 +1757,7 @@
         "tags": [
           "invoices"
         ],
-        "summary": "Facturas de proveedor (sin archivo ni NIF completo, #773)",
+        "summary": "Facturas de proveedor (sin archivo ni NIF completo)",
         "description": "Consultar facturas de proveedor (importes, fechas y estado; sin archivo ni NIF completo)\n\n**Scopes:** `invoices:read` (basta uno).",
         "operationId": "listSupplierInvoices",
         "security": [
@@ -2206,7 +2206,7 @@
         "tags": [
           "inbox"
         ],
-        "summary": "Personas que pueden recibir conversaciones (#772)",
+        "summary": "Personas que pueden recibir conversaciones",
         "description": "Listar las personas del equipo que pueden recibir conversaciones (para obtener member_id)\n\n**Scopes:** `inbox:read` (basta uno).",
         "operationId": "listAssignees",
         "responses": {
@@ -2537,10 +2537,10 @@
                   "type": "null"
                 }
               ],
-              "description": "#770",
+              "description": "Solo reservas de este servicio.",
               "title": "Service Id"
             },
-            "description": "#770"
+            "description": "Solo reservas de este servicio."
           },
           {
             "name": "resource_id",
@@ -2556,10 +2556,10 @@
                   "type": "null"
                 }
               ],
-              "description": "#770: asignada a este recurso o pedida con él.",
+              "description": "Asignada a este recurso o pedida con él.",
               "title": "Resource Id"
             },
-            "description": "#770: asignada a este recurso o pedida con él."
+            "description": "Asignada a este recurso o pedida con él."
           },
           {
             "name": "start_from",
@@ -5005,10 +5005,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Etiqueta exacta (#770).",
+              "description": "Etiqueta exacta.",
               "title": "Tag"
             },
-            "description": "Etiqueta exacta (#770)."
+            "description": "Etiqueta exacta."
           },
           {
             "name": "status",
@@ -5024,10 +5024,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Estado del contacto (#770).",
+              "description": "Estado del contacto.",
               "title": "Status"
             },
-            "description": "Estado del contacto (#770)."
+            "description": "Estado del contacto."
           },
           {
             "name": "lead_temperature",
@@ -5043,10 +5043,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Interés de lead (#770).",
+              "description": "Interés de lead.",
               "title": "Lead Temperature"
             },
-            "description": "Interés de lead (#770)."
+            "description": "Interés de lead."
           }
         ],
         "responses": {
